@@ -21,7 +21,6 @@ from features.llm import external_llm_error, make_llm
 from lib.config import db_path, env, load_workflows
 from lib.db import key_to_id
 
-
 # ---------- 全体の流れ ----------
 def run(user: str = "suzuki", workflow: str = "explain_decision", db=None, out=None,
         trace: bool = False, commit: str = "unknown", limit: int | None = None,
@@ -76,7 +75,6 @@ def run(user: str = "suzuki", workflow: str = "explain_decision", db=None, out=N
     path = Path(out) if out else db.parent / f"{prefix}-{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
     save_report(path, report)
     return 1 if summary["errors"] else 0
-
 
 def run_domain(user, db=None, out=None, trace: bool = False, commit: str = "unknown",
                limit: int | None = None, questions: list[dict] | None = None,
@@ -138,7 +136,6 @@ def run_domain(user, db=None, out=None, trace: bool = False, commit: str = "unkn
     save_report(path, report)
     return 1 if summary["errors"] else 0
 
-
 # ---------- 1問ぶん ----------
 def evaluate_question(user, workflow, item, db, mapping, trace: bool) -> dict:
     """戻り値: {"score": 採点, "record": 保存する内容}"""
@@ -162,7 +159,6 @@ def evaluate_question(user, workflow, item, db, mapping, trace: bool) -> dict:
                       prefetch=any(t.get("prefetch") for t in score["tools"]))
     return {"score": score, "record": record}
 
-
 def ask(user: str, workflow: str, question: str, db: Path, log: dict | None = None) -> tuple[dict, float]:
     """AI に1問聞き、(結果, 秒) を返す。log を渡すとツールの入出力と使用量を追記する。"""
     def call(command, who, params):
@@ -185,7 +181,6 @@ def ask(user: str, workflow: str, question: str, db: Path, log: dict | None = No
             llm.close()
     return result, time.monotonic() - start
 
-
 def describe_call(command: str, params: dict, result) -> dict:
     returned = set()
     collect_node_ids(result, returned)
@@ -195,7 +190,6 @@ def describe_call(command: str, params: dict, result) -> dict:
     if isinstance(result, dict) and "error" in result:
         entry["error"] = result["error"]
     return entry
-
 
 def _json_or_text(value):
     try:
