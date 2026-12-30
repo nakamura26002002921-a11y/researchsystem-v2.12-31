@@ -3,7 +3,7 @@ name: verify-and-package
 on:
   push:
     branches:
-      - refactor/top-down-foundation-20261231
+      - refactor/format-rules-20261231
   workflow_dispatch:
 
 permissions:
@@ -21,13 +21,15 @@ jobs:
         run: python -m pip install --upgrade uv
       - name: Install locked dependencies
         run: uv sync --locked
+      - name: Apply source formatting rules
+        run: python .github/scripts/normalize_source.py
       - name: Run test suite
         run: uv run pytest -q
       - name: Create source archive
-        run: git archive --format=zip --prefix=researchsystem-v1/ HEAD -o researchsystem-v1.zip
+        run: zip -qr researchsystem-v2.zip . -x ".git/*" ".venv/*" "*/__pycache__/*" ".pytest_cache/*" ".env" "researchsystem-v2.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: researchsystem-v1-refactor
-          path: researchsystem-v1.zip
+          name: researchsystem-v2-refactor
+          path: researchsystem-v2.zip
           if-no-files-found: error
           retention-days: 14
