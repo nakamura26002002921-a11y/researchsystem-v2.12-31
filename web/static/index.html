@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabGraph — 研究室の知識グラフ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>LabGraph <small>研究室の知識グラフ</small></h1>
+    <span id="mock-badge" class="badge" hidden>モックモード</span>
+    <span id="external-badge" class="badge" hidden>外部LLM(架空データ専用)</span>
+    <span id="user-label"></span>
+    <button id="logout-btn" type="button" hidden>ログアウト</button>
+  </header>
+  <p id="message" role="alert" hidden></p>
+  <main>
+    <section id="login-view">
+      <h2>ログイン</h2>
+      <form id="login-form">
+        <label>ユーザー名<input id="login-name" autocomplete="username" required></label>
+        <label>パスワード<input id="login-password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">ログイン</button>
+      </form>
+    </section>
+    <section id="app-view" hidden>
+      <nav>
+        <button id="nav-home" type="button">検索</button>
+        <button id="nav-chat" type="button">AIに質問</button>
+        <button id="nav-create" type="button">新しい記録</button>
+        <button id="nav-tasks" type="button">タスク</button>
+        <button id="nav-password" type="button">パスワード変更</button>
+      </nav>
+      <section id="home-view">
+        <h2>記録を検索</h2>
+        <form id="search-form">
+          <input id="search-input" placeholder="キーワードを入力(例: E2 複数温度)">
+          <select id="search-type"><option value="">すべての型</option></select>
+          <button type="submit">検索</button>
+        </form>
+        <div id="examples">
+          <h3>質問例(クリックでAIに質問)</h3>
+          <div id="example-list"></div>
+        </div>
+        <ul id="results"></ul>
+      </section>
+      <section id="chat-view" hidden>
+        <h2>AIアシスタントに質問</h2>
+        <p class="chat-note">回答の引用IDは、ツールが返した記録かどうかだけをサーバーが確認します。内容の正しさを保証するものではありません。</p>
+        <form id="chat-form">
+          <label>ワークフロー
+            <select id="chat-workflow"></select>
+          </label>
+          <p id="chat-workflow-description" class="chat-note"></p>
+          <label>質問<textarea id="chat-input" rows="3" placeholder="例: E2で複数温度にしたのはなぜ?" required></textarea></label>
+          <button type="submit" id="chat-send">送信</button>
+        </form>
+        <p id="chat-status" hidden>回答を生成しています…(そのままお待ちください)</p>
+        <div id="chat-answer"></div>
+        <div id="chat-tools"></div>
+        <h3>あなたの提案</h3>
+        <p class="chat-note">AIが作成した提案は、あなたが承認するまでグラフに反映されません。承認は依頼した本人だけが行えます。</p>
+        <div id="proposal-list"></div>
+      </section>
+      <section id="node-view" hidden></section>
+      <section id="create-view" hidden>
+        <h2>新しい記録を作成</h2>
+        <form id="create-form">
+          <label>種類<select id="create-type" required></select></label>
+          <label>タイトル<input id="create-title" required></label>
+          <label>本文<textarea id="create-body" rows="6"></textarea></label>
+          <label>プロジェクト<select id="create-project"><option value="">なし</option></select></label>
+          <label>公開範囲
+            <select id="create-visibility">
+              <option value="private">自分のみ</option>
+              <option value="project">プロジェクトのメンバー</option>
+              <option value="lab">ログイン済みの全員</option>
+            </select>
+          </label>
+          <label>機密度
+            <select id="create-sensitivity">
+              <option value="public">public(公開可)</option>
+              <option value="internal" selected>internal(研究室内)</option>
+              <option value="restricted">restricted(限定)</option>
+            </select>
+          </label>
+          <button type="submit">作成</button>
+          <button type="button" id="create-cancel">やめる</button>
+        </form>
+      </section>
+      <section id="tasks-view" hidden>
+        <h2>タスク</h2>
+        <label>状態
+          <select id="tasks-state">
+            <option value="">すべて</option>
+            <option value="todo">未着手</option>
+            <option value="doing">進行中</option>
+            <option value="done">完了</option>
+          </select>
+        </label>
+        <div id="tasks-list"></div>
+        <h3>タスクを作成</h3>
+        <form id="task-form">
+          <label>タイトル<input id="task-title" required></label>
+          <label>本文<textarea id="task-body" rows="4"></textarea></label>
+          <label>担当者<input id="task-assignee" required></label>
+          <label>期限<input id="task-due" type="date"></label>
+          <label>プロジェクト<select id="task-project"><option value="">なし</option></select></label>
+          <label>公開範囲
+            <select id="task-visibility">
+              <option value="project">プロジェクトのメンバー</option>
+              <option value="lab">ログイン済みの全員</option>
+              <option value="private">自分のみ</option>
+            </select>
+          </label>
+          <label>機密度
+            <select id="task-sensitivity">
+              <option value="public">public(公開可)</option>
+              <option value="internal" selected>internal(研究室内)</option>
+              <option value="restricted">restricted(限定)</option>
+            </select>
+          </label>
+          <label>初期状態
+            <select id="task-state">
+              <option value="todo">未着手</option>
+              <option value="doing">進行中</option>
+              <option value="done">完了</option>
+            </select>
+          </label>
+          <button type="submit">作成</button>
+        </form>
+      </section>
+      <section id="password-view" hidden>
+        <h2>パスワードを変更</h2>
+        <form id="password-form">
+          <label>現在のパスワード<input id="password-current" type="password" autocomplete="current-password" required></label>
+          <label>新しいパスワード<input id="password-new" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label>新しいパスワード(確認)<input id="password-confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button type="submit">変更する</button>
+        </form>
+      </section>
+      <section id="edit-view" hidden>
+        <h2>記録を編集</h2>
+        <form id="edit-form">
+          <label>タイトル<input id="edit-title" required></label>
+          <label>本文<textarea id="edit-body" rows="8"></textarea></label>
+          <label>公開範囲
+            <select id="edit-visibility">
+              <option value="private">自分のみ</option>
+              <option value="project">プロジェクトのメンバー</option>
+              <option value="lab">ログイン済みの全員</option>
+            </select>
+          </label>
+          <label>機密度
+            <select id="edit-sensitivity">
+              <option value="public">public(公開可)</option>
+              <option value="internal">internal(研究室内)</option>
+              <option value="restricted">restricted(限定)</option>
+            </select>
+          </label>
+          <label>編集の理由<input id="edit-reason"></label>
+          <button type="submit">保存</button>
+          <button type="button" id="edit-cancel">やめる</button>
+        </form>
+      </section>
+      <section id="trace-view" hidden>
+        <h2>来歴(経緯)をたどる</h2>
+        <form id="trace-form">
+          <label>方向
+            <select id="trace-direction">
+              <option value="why">なぜ(根拠をたどる)</option>
+              <option value="impact">影響(先に何が起こったか)</option>
+              <option value="both">両方</option>
+            </select>
+          </label>
+          <label>深さ<input id="trace-depth" type="number" min="0" max="10" value="4"></label>
+          <button type="submit">表示</button>
+          <button type="button" id="trace-back">記録に戻る</button>
+        </form>
+        <div id="trace-tree"></div>
+      </section>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="views.js"></script>
+  <script src="home.js"></script>
+  <script src="node.js"></script>
+  <script src="tasks.js"></script>
+  <script src="password.js"></script>
+  <script src="trace.js"></script>
+  <script src="chat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
