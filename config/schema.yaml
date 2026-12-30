@@ -1,0 +1,72 @@
+# ノード型とエッジ型の定義。起動時に検証する。
+# 型やエッジの追加はこのファイルへの追記だけでよい(コード変更不要)。
+# エッジの向き: 新しいもの/依存する側(src) → 根拠/依存される側(dst)
+# src / dst の "*" は任意のノード型を意味する。
+node_types:
+  - theme
+  - hypothesis
+  - discussion
+  - experiment
+  - result
+  - decision
+  - note
+  - paper
+  - question
+  - source
+  - artifact
+  - task
+
+type_labels:
+  theme: テーマ
+  hypothesis: 仮説
+  discussion: 議論
+  experiment: 実験
+  result: 結果
+  decision: 決定
+  note: ノート
+  paper: 論文
+  question: 問い
+  source: 史料・資料
+  artifact: 成果物
+  task: タスク
+
+edge_types:
+  part_of:
+    src: ["*"]
+    dst: ["theme"]
+  tests:
+    src: ["experiment"]
+    dst: ["hypothesis"]
+  output_of:
+    src: ["result"]
+    dst: ["experiment"]
+  supports:
+    src: ["result", "source", "artifact"]
+    dst: ["hypothesis"]
+  refutes:
+    src: ["result", "source", "artifact"]
+    dst: ["hypothesis"]
+  answers:
+    src: ["hypothesis", "artifact"]
+    dst: ["question"]
+  depends_on:
+    src: ["artifact"]
+    dst: ["artifact"]
+  addresses:
+    src: ["task"]
+    dst: ["question", "hypothesis", "decision"]
+  revises:
+    src: ["hypothesis"]
+    dst: ["hypothesis"]
+  based_on:
+    src: ["decision"]
+    dst: ["result", "discussion", "paper", "note", "source", "artifact"]
+  follows:
+    src: ["experiment"]
+    dst: ["decision"]
+  discusses:
+    src: ["discussion"]
+    dst: ["*"]
+  cites:
+    src: ["*"]
+    dst: ["paper", "source"]

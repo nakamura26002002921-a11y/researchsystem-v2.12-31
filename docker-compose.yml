@@ -1,0 +1,103 @@
+# A8: app は internal ネットワークのみ(外部へ通信できない)。proxy だけが 127.0.0.1:8080 を公開する。
+# A9: docker compose up -d のあと http://127.0.0.1:8080/ でログインできる(初期パスワードは .env)。
+# LAN 公開は既定では行わない(必要なら TLS と認証の見直しが前提。docs/SECURITY.md)。
+networks:
+  internal:
+    internal: true
+  external: {}
+
+services:
+  app:
+    build: .
+    image: labgraph-app:poc  # オフライン梱包(docker save/load)で使う固定名
+    environment:
+      LABGRAPH_BIND_HOST: "0.0.0.0"  # コンテナ内の app だけ。既定は 127.0.0.1 のまま
+      LABGRAPH_DB: /app/data/labgraph.db
+      LLM_MODE: ${LLM_MODE:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://llm:8000/v1}
+      LLM_MODEL: ${LLM_MODEL:-local-model}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MIN_INTERVAL: ${LLM_MIN_INTERVAL:-0}
+      LABGRAPH_AGENT_CITE_HINT: ${LABGRAPH_AGENT_CITE_HINT:-off}
+      LABGRAPH_AGENT_PREFETCH: ${LABGRAPH_AGENT_PREFETCH:-off}
+      LABGRAPH_ALLOW_EXTERNAL_LLM: ${LABGRAPH_ALLOW_EXTERNAL_LLM:-}
+      LABGRAPH_INITIAL_PASSWORD_SATO: ${LABGRAPH_INITIAL_PASSWORD_SATO:? .env に設定してください}
+      LABGRAPH_INITIAL_PASSWORD_SUZUKI: ${LABGRAPH_INITIAL_PASSWORD_SUZUKI:? .env に設定してください}
+      LABGRAPH_INITIAL_PASSWORD_TANAKA: ${LABGRAPH_INITIAL_PASSWORD_TANAKA:? .env に設定してください}
+    volumes:
+      - app-data:/app/data
+    networks: [internal]
+    restart: unless-stopped
+
+  proxy:
+    image: nginx:1.27.4-alpine  # タグ固定(latest 不可)
+    volumes:
+      - ./deploy/proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${LABGRAPH_PROXY_PORT:-8080}:8080"
+    networks: [internal, external]
+    depends_on: [app]
+    restart: unless-stopped
+
+  llm:
+    profiles: [gpu]
+    image: vllm/vllm-openai:${VLLM_IMAGE_TAG:-CONFIGURE_VLLM_TAG}
+    # パーサはモデル世代で異なる(Qwen4系: qwen4/qwen4、Qwen3.5〜3.8系: qwen3_coder/qwen3)。
+    # 使用するモデルカードで必ず確認し、.env の VLLM_TOOL_CALL_PARSER / VLLM_REASONING_PARSER で切り替える。
+    command:
+      - --model
+      - /models/${LLM_MODEL_DIR:-CONFIGURE_MODEL_DIR}
+      - --served-model-name
+      - ${LLM_MODEL:-local-model}
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - ${VLLM_TOOL_CALL_PARSER:-qwen3_coder}
+      - --reasoning-parser
+      - ${VLLM_REASONING_PARSER:-qwen3}
+    environment:
+      HF_HUB_OFFLINE: "1"  # モデルは事前ダウンロードしてボリュームで渡す(実行時に取得しない)
+    volumes:
+      - ./models:/models:ro
+    networks: [internal]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-0.31.2}
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_MODELS: /models
+      OLLAMA_KEEP_ALIVE: 2m
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ./models/ollama:/models
+    networks: [internal]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: "no"
+
+  llm-egress:
+    profiles: [openrouter]
+    image: nginx:1.27.4-alpine
+    volumes:
+      - ./deploy/llm-egress/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [internal, external]
+    restart: "no"
+
+volumes:
+  app-data:

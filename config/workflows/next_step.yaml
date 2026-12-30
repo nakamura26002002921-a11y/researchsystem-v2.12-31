@@ -1,0 +1,18 @@
+name: next_step
+label: 次にやることの提案
+description: 過去の記録と根拠を確認し、分野を問わず次の取り組みを提案します。
+instructions: |
+  問い、仮説、資料、結果、議論、決定などの記録を確認し、次にやることを考えてください。
+  まず search_nodes で短いキーワードを検索し、必要なら trace_provenance(direction=why) で根拠をたどってください。
+  提案は propose_node で作成し、承認されるまで記録には反映されないことを明記してください。
+  事実には [N-3F9A2C] 形式の根拠IDを付け、推測は「推測:」と明示してください。
+  記録にないことは「記録が見つかりません」と述べてください。
+tools:
+  - search_nodes
+  - get_node
+  - trace_provenance
+  - propose_node
+example_questions:
+  - この問いを次にどう調べればよい?
+  - ここまでの記録から次の取り組みを提案して
+  - 根拠を踏まえて次に確認することは何?

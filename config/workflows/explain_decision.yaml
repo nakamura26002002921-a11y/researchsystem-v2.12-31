@@ -1,0 +1,17 @@
+name: explain_decision
+label: 決定の経緯を説明
+description: 実験条件や方針がなぜ採用されたのかを、記録に基づいて説明します。
+instructions: |
+  採用された条件や方針の経緯を、研究室内の記録だけを根拠に説明してください。
+  search_nodes で短いキーワード検索をして関連ノードを見つけ、
+  trace_provenance(direction=why)で決定や実験の根拠を辿ってください。
+  事実には [N-3F9A2C] 形式の根拠IDを付けてください。
+  記録にないことは「記録が見つかりません」と述べてください。
+tools:
+  - search_nodes
+  - get_node
+  - trace_provenance
+example_questions:
+  - E2で複数温度にしたのはなぜ?
+  - 反復3本で実行する決めた根拠は?
+  - 仮説H1はなぜ修正されたの?

@@ -1,0 +1,17 @@
+name: plan_next_experiment
+label: 次の実験を提案
+description: 過去の結果や決定を踏まえて、次の実験案を提案として作成します。
+instructions: |
+  過去の結果と決定を確認し、次の実験案を propose_node で提案してください。
+  提案には根拠となるノードIDを引用元として含めてください。
+  事実には [N-3F9A2C] 形式の根拠IDを付け、推測は「推測:」と明示してください。
+  提案は承認されるまでグラフに反映されません。
+tools:
+  - search_nodes
+  - get_node
+  - trace_provenance
+  - propose_node
+example_questions:
+  - H2を検証するには次のどんな実験をすればいい?
+  - E2の結果を踏まえた次の実験を提案して
+  - 次にどの条件を変えるべき?
