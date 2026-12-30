@@ -22,14 +22,12 @@ from lib.db import audit
 
 KEYS = {"key", "type", "title", "project", "visibility", "sensitivity", "links"}
 
-
 @dataclass
 class Doc:
     filename: str
     owner: str
     meta: dict
     body: str
-
 
 # ---------- 入口 ----------
 def import_dir(conn, actor: Actor, directory: str) -> dict:
@@ -51,11 +49,9 @@ def import_dir(conn, actor: Actor, directory: str) -> dict:
     audit(conn, actor, "import_md")
     return report
 
-
 def read_doc(path: Path, owner: str, name: str) -> Doc:
     meta, body = parse_markdown(path.read_text(encoding="utf-8"))
     return Doc(name, owner, meta, body)
-
 
 def run_import(conn, docs: list[Doc]) -> dict:
     """検証 → ノード → エッジの順。errors が空でなければ呼び出し側で rollback すること。"""
@@ -74,7 +70,6 @@ def run_import(conn, docs: list[Doc]) -> dict:
             _warn_removed_edges(conn, doc, node["id"], linked, rep)
     return rep
 
-
 # ---------- 検証 ----------
 def _validate(conn, docs: list[Doc], rep: dict) -> dict:
     """書き込む前に全件を検証する。戻り値: {owner: Actor}"""
@@ -90,7 +85,6 @@ def _validate(conn, docs: list[Doc], rep: dict) -> dict:
             rep["errors"].append(f"{doc.filename}: {exc}")
     return actors
 
-
 def _check_meta(meta: dict) -> None:
     if set(meta) - KEYS:
         raise ValueError(f"未知のキー: {', '.join(sorted(map(str, set(meta) - KEYS)))}")
@@ -104,7 +98,6 @@ def _check_meta(meta: dict) -> None:
         not isinstance(l, dict) or set(l) != {"type", "to"}
         or not all(isinstance(l[x], str) and l[x].strip() for x in ("type", "to")) for l in links):
         raise ValueError("links は [{type, to}] のリストで指定してください")
-
 
 # ---------- ノード ----------
 def _upsert_all(conn, docs: list[Doc], actors: dict, rep: dict) -> dict:
@@ -121,7 +114,6 @@ def _upsert_all(conn, docs: list[Doc], actors: dict, rep: dict) -> dict:
         if state == "skipped":
             rep["warnings"].append(f"{doc.filename}: 取り込み以外で編集されているため上書きしません ({node['id']})")
     return done
-
 
 def _upsert(conn, actor: Actor, doc: Doc):
     m = doc.meta
@@ -148,7 +140,6 @@ def _upsert(conn, actor: Actor, doc: Doc):
                            visibility=vis, sensitivity=sens, reason="Markdown 再取り込み")
     return node, "updated"
 
-
 # ---------- エッジ ----------
 def _link(conn, actor: Actor, doc: Doc, src_id: str, done: dict, rep: dict) -> set:
     """1ファイル分のエッジを張る。戻り値: 張った (型, 相手ID) の集合。"""
@@ -167,7 +158,6 @@ def _link(conn, actor: Actor, doc: Doc, src_id: str, done: dict, rep: dict) -> s
         rep["links"] += 1
     return linked
 
-
 def _find_target(conn, actor: Actor, doc: Doc, to: str, done: dict):
     """links の to("key" か "owner:key")が指すノード。無ければ None。"""
     owner, _, key = to.rpartition(":")
@@ -178,12 +168,10 @@ def _find_target(conn, actor: Actor, doc: Doc, to: str, done: dict):
     user = conn.execute("SELECT id FROM users WHERE name = ?", (owner,)).fetchone()
     return nodes.find_by_import_key(conn, actor, user["id"], key) if user else None
 
-
 def _warn_removed_edges(conn, doc: Doc, src_id: str, linked: set, rep: dict) -> None:
     for e in conn.execute("SELECT type, dst_id FROM edges WHERE src_id=? AND note='import'", (src_id,)):
         if (e["type"], e["dst_id"]) not in linked:
             rep["warnings"].append(f"{doc.filename}: links から消えたエッジ(削除しません): {e['type']} → {e['dst_id']}")
-
 
 # ---------- 読み込み ----------
 def parse_markdown(text: str) -> tuple[dict, str]:
