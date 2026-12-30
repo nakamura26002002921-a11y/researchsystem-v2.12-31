@@ -1,3 +1,8 @@
+# features/agent_state.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """エージェント1回分の状態と会話履歴の復元。"""
 from dataclasses import dataclass, field
 from typing import Callable

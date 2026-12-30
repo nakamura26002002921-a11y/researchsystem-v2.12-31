@@ -1,3 +1,8 @@
+# lib/importer.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """Markdown(YAML フロントマター付き)の取り込み。
 
 フロントマター: key, type, title, project, visibility, sensitivity, links[{type,to}]

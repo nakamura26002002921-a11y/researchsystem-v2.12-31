@@ -1,3 +1,8 @@
+# lib/discussions.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """記録に付ける議論。対象の可視性を超えない範囲で作成する。"""
 from lib.access import Actor, LGError, can_view, visible_row
 from lib.config import SENSITIVITIES, VISIBILITIES

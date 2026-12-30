@@ -1,3 +1,8 @@
+# features/web_session.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """Webのセッション確認と認証API。"""
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 

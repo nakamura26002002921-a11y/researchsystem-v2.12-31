@@ -1,3 +1,8 @@
+# deploy/smoke.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """HTTP smoke test for a running LabGraph server (standard library only)."""
 import argparse
 import http.cookiejar

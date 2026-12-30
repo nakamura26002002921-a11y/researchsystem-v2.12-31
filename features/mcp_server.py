@@ -1,3 +1,8 @@
+# features/mcp_server.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """MCP サーバー(stdio・読み取り専用)。search_nodes / get_node / trace_provenance の3ツールだけ。
 
 起動: LABGRAPH_MCP_USER=<名前> python3 labgraph.py mcp

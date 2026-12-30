@@ -1,3 +1,8 @@
+# tests/test_discussion_permissions.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """議論の機密度は、対象より緩くできない(厳しくする方向だけ)。"""
 from features.commands import execute
 from tests.base import SeededCase

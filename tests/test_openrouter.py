@@ -1,3 +1,8 @@
+# tests/test_openrouter.py
+# ============================================================
+# Usage:
+# ============================================================
+
 import re
 from pathlib import Path
 from unittest.mock import patch

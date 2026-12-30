@@ -1,3 +1,8 @@
+# features/web_tasks.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """タスクのWeb API。入力をコマンドの形に変換するだけで、権限はlibに委ねる。"""
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict

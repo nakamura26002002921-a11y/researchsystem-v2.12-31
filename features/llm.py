@@ -1,3 +1,8 @@
+# features/llm.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """LLM への接続。どちらも complete(messages, tools) -> {"content": str|None, "tool_calls": [...]}。
 
 - OpenAILLM : OpenAI 互換 API(vLLM 等)。接続先は loopback / プライベートアドレスだけ許可。

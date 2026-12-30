@@ -1,3 +1,8 @@
+# features/web_discussions.py
+# ============================================================
+# Usage:
+# ============================================================
+
 """記録詳細画面の議論API。権限と公開範囲はコマンド・libで検査する。"""
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict
