@@ -1,0 +1,15 @@
+# 秘密情報・データ・ローカル環境をイメージに入れない
+.env
+data/
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.db*
+models/
+*.tar
+offline-package/
+.codex/
+.aws/
+.agents/

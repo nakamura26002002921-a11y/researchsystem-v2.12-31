@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/
+*.db*
+models/
+*.tar
+offline-package/
+.codex/
+.aws/
+.agents/
+evaluation-ollama.json
+trace-eval*.json
