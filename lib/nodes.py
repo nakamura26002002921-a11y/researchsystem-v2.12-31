@@ -23,7 +23,6 @@ from lib.db import audit, new_id, node_origin, now
 
 MAX_SEARCH = 20
 
-
 # ---------- 作成・取得・編集 ----------
 def create_node(conn, actor: Actor, *, type: str, title: str, body: str = "", project_id=None,
                 visibility: str = "private", sensitivity: str = "internal",
@@ -52,12 +51,10 @@ def create_node(conn, actor: Actor, *, type: str, title: str, body: str = "", pr
     audit(conn, actor, "create_node", [node_id])
     return node
 
-
 def get_node(conn, actor: Actor, node_id: str) -> dict:
     row = visible_row(conn, actor, node_id)
     audit(conn, actor, "get_node", [node_id])
     return node_dict(row, conn)
-
 
 def update_node(conn, actor: Actor, node_id: str, *, version: int, title=None, body=None,
                 attrs=None, visibility=None, sensitivity=None, reason: str = "") -> dict:
@@ -96,14 +93,12 @@ def update_node(conn, actor: Actor, node_id: str, *, version: int, title=None, b
     audit(conn, actor, "update_node", [node_id])
     return node
 
-
 # ---------- 一覧・絞り込み ----------
 def visible_ids(conn, actor: Actor, ids: list[str]) -> list[str]:
     """渡されたIDのうち、いま見えるものだけ返す。"""
     visible = [i for i in dict.fromkeys(ids) if find_visible(conn, actor, i) is not None]
     audit(conn, actor, "visible", visible)
     return visible
-
 
 def list_projects(conn, actor: Actor) -> list[dict]:
     rows = conn.execute(
@@ -113,7 +108,6 @@ def list_projects(conn, actor: Actor) -> list[dict]:
     audit(conn, actor, "projects")
     return projects
 
-
 def find_by_import_key(conn, actor: Actor, owner_id: int, key: str) -> dict | None:
     row = conn.execute(
         "SELECT * FROM nodes WHERE owner_id=? AND json_extract(attrs_json,'$.import_key')=?",
@@ -121,14 +115,12 @@ def find_by_import_key(conn, actor: Actor, owner_id: int, key: str) -> dict | No
     ).fetchone()
     return node_dict(row, conn) if row is not None and can_view(conn, actor, row) else None
 
-
 def last_edit_by_import(conn, node_id: str) -> bool:
     """最新の改訂が取り込みによるものか。画面などで手編集されていれば False。"""
     row = conn.execute(
         "SELECT channel FROM node_revisions WHERE node_id=? ORDER BY version DESC LIMIT 1", (node_id,)
     ).fetchone()
     return row is not None and row["channel"] == "import"
-
 
 # ---------- 検索 ----------
 def search(conn, actor: Actor, q: str, *, type: str | None = None, project_id=None,
@@ -149,7 +141,6 @@ def search(conn, actor: Actor, q: str, *, type: str | None = None, project_id=No
     result = [n for _, n in found[: min(limit, MAX_SEARCH)]]
     audit(conn, actor, "search", [n["id"] for n in result])
     return result
-
 
 def _match_words(conn, words: list[str]) -> dict[str, dict]:
     """語ごとに一致するノードを集める。3文字以上は FTS5(trigram)、2文字以下は LIKE。
@@ -173,7 +164,6 @@ def _match_words(conn, words: list[str]) -> dict[str, dict]:
                 h["rank"] = r["rank"] if h["rank"] is None else min(h["rank"], r["rank"])
     return hits
 
-
 # ---------- 共通の部品 ----------
 def node_dict(row, conn: sqlite3.Connection | None = None) -> dict:
     d = dict(row)
@@ -182,7 +172,6 @@ def node_dict(row, conn: sqlite3.Connection | None = None) -> dict:
         d["origin"] = node_origin(conn, d["id"])
     return d
 
-
 def check_fields(visibility: str, sensitivity: str, project_id) -> None:
     if visibility not in VISIBILITIES:
         raise LGError(f"未知の visibility: {visibility}")
@@ -190,7 +179,6 @@ def check_fields(visibility: str, sensitivity: str, project_id) -> None:
         raise LGError(f"未知の sensitivity: {sensitivity}")
     if visibility == "project" and project_id is None:
         raise LGError("visibility=project には project_id が必要です")
-
 
 def _save_revision(conn, actor: Actor, node: dict, reason: str) -> None:
     snapshot = {key: value for key, value in node.items() if key != "origin"}
