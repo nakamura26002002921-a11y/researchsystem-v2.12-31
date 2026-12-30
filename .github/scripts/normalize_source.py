@@ -47,3 +47,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Keep normalization deterministic across repeated runs.
